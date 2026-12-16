@@ -12,12 +12,15 @@ Cloudflare colo (`CF-Ray` suffix), and publishes the list to:
 
 1. Fetch official IPv4 CIDRs from `https://api.cloudflare.com/client/v4/ips`
 2. Randomly sample `/20` blocks (prefix diversity) plus re-check previous winners
-3. Stage 1: TCP connect only (no payload, ~0.2 KB/IP)
-4. Stage 2: one tiny TLS `GET /admin` per finalist; validates HTTP 302 `/login`
-   and extracts the colo from `CF-Ray`
-5. Keep top N nodes per country and publish
+3. Also probe user-supplied non-official candidates from `/etc/edt-ip-pool/extra.txt`
+   (`IP`, `IP:port`, or `CIDR`; all are re-validated, none trusted blindly)
+4. Stage 1: TCP connect only (no payload, ~0.2 KB/IP)
+5. Stage 2: one tiny TLS `GET /admin` per finalist; validates HTTP 302 `/login`
+   and extracts the real colo from `CF-Ray`
+6. Keep top N nodes per country (capped at 30 total) and publish
 
-Typical traffic: < 1 MB per run (< 5 MB/day at 6-hour cadence).
+Typical traffic: ~15 MB per run (~60 MB/day at 6-hour cadence), well under the
+100 MB/run budget.
 
 ## Credits
 
